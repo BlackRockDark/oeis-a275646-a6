@@ -1,4 +1,4 @@
-# OEIS A275646: a(6) = 19, a(7) = 29, a(8) = 42 and a(9) = 64
+# OEIS A275646: a(6) = 19, a(7) = 29, a(8) = 42, a(9) = 64, and bounds for a(10)
 
 Piyush Kumar, independent. December 2026.
 
@@ -9,6 +9,10 @@ members) is exactly 1. This repository proves
 
 **a(6) = 19, a(7) = 29, a(8) = 42 and a(9) = 64.**
 
+For the next term it proves only a range, and the exact value is open:
+
+**97 <= a(10) <= 101.**
+
 For a(6): the OEIS entry has given it as "either 18 or 19" since 2016. Both of those bounds are due to Robert
 Israel (OEIS, Aug 10 2016): a partition into 18 sets, and the upper bound 19. The upper bound is also a
 case of Proposition 2 of A. Blokhuis, K. Metsch, G. E. Moorhouse, R. Ahlswede and S. L. Bezrukov,
@@ -18,9 +22,13 @@ case of Proposition 2 of A. Blokhuis, K. Metsch, G. E. Moorhouse, R. Ahlswede an
 For a(7): the upper bound 29 is the same Proposition 2 for n = 7. The new part is a partition into 29 sets.
 For a(8): the upper bound 42 is again Proposition 2, for n = 8. The new part is a partition into 42 sets.
 For a(9): the upper bound 64 is Proposition 2 for n = 9. The new part is a partition into 64 sets.
+For a(10): the upper bound 101 is Proposition 2 for n = 10. The new part is a partition into 97 sets.
 
-The OEIS entry gave no value or bounds for a(7), a(8) or a(9) when this was written (December 25 2026). To the best
-of our knowledge none of the three values has been reported before.
+The OEIS entry gave no value or bounds for a(7), a(8), a(9) or a(10) when this was written (December 25 2026). To the
+best of our knowledge none of the values a(7), a(8) and a(9), and no lower bound of 97 or more for a(10), has been
+reported before. For a(10) that rests on a search on December 25 2026 of the OEIS entry, GitHub, the web, arXiv (through
+alphaXiv), OpenAlex (including the papers it lists as citing the 1993 paper) and, by keyword, the titles and abstracts on
+Hexagon.
 
 ## a(6): the partition into 19 sets
 Number the vertices 0 to 63 by their binary value. Vertex v is in set number c(v), where c(0), ..., c(63) is
@@ -129,8 +137,44 @@ powers of one, carries to themselves (`a9/groupanneal.cpp`).
 Here no set contains two adjacent vertices, unlike in the partitions above. So this is also a proper colouring in
 which every two colours meet, and for the 9-cube both the pseudoachromatic number and the achromatic number are 64.
 
+## a(10): a partition into 97 sets, and at most 101
+Write the vertices of the 10-cube in the same way, with X for coordinate 10, so 25X has ones in coordinates 2, 5 and
+10. Take two symmetries of the cube:
+
+- a moves the entries of the coordinates in the cycles 2 -> 6 -> 7 -> 2 and 4 -> 8 -> 5 -> 4, then complements
+  coordinates 6 and 7, so a takes 1 to 167;
+- b moves them in the cycles 1 -> 4 -> 7 -> 8 -> 1 and 2 -> 5 -> 6 -> 3 -> 2, then complements coordinates 1, 5 and 10,
+  so b takes 1 to 145X.
+
+Together they generate a group of 48 symmetries. The partition consists of the images, under this group, of five sets:
+
+```
+467 1468 123469 23579 13456X 25678X 135678X 1679X 12389X 689X                                      48 images
+23 37 2367 34568 69 169 34568X 1369X 2469X 5679X 89X 2345789X                                      16 images
+136 124578 1369 1237X 349X 59X 23569X 4679X 2689X 36789X                                           16 images
+245 1237 478 25678 279 345689 1234X 36X 123567X 1378X 279X                                         16 images
+4 12345 256 237 14568 13478 678 1235678 136X 157X 12467X 34567X 128X 358X 23468X 24578X            1 image
+```
+
+That makes 48 + 3 x 16 + 1 = 97 sets: 64 of 10 vertices, 16 of 11, 16 of 12 and one of 16. `python3 a10/verify.py`
+checks all 4656 pairs of sets, and that `a10/partition.txt` is this partition.
+
+Why 102 is impossible: some set would have at most 10 vertices, so at most 100 neighbours, but it would have to touch
+101 other sets. `a10/proof.md` has the full argument; because of the symmetry, 112 edges are enough to show that every
+two sets touch.
+
+**What is open:** whether 98, 99, 100 or 101 sets are possible. We searched for 98 sets and more and found none, but
+the searches were not exhaustive, so this says nothing about whether such partitions exist.
+
+How the 97 sets were found: by annealing among partitions that a group of symmetries carries to themselves, as for
+a(9), now with sets that the group permutes in several orbits (`a10/groupanneal10.cpp`).
+
+64 edges of the cube lie inside sets, so this is not a proper colouring. The range is one for the pseudoachromatic
+number of the 10-cube. The achromatic number is at most 101 too, but this partition gives no lower bound for it.
+
 ## Formal statement
-Both bounds are proved together, for each term, in Lean 4 with Mathlib (`lean/A275646.lean`):
+For a(6) to a(9), both bounds are proved together, for each term, in Lean 4 with Mathlib (`lean/A275646.lean`). For
+a(10) the file proves the range:
 
 ```lean
 abbrev Cube (n : ℕ) := Fin n → Bool
@@ -148,6 +192,10 @@ theorem a6 : IsTerm 6 19
 theorem a7 : IsTerm 7 29
 theorem a8 : IsTerm 8 42
 theorem a9 : IsTerm 9 64
+
+theorem lower10 : HasPartition 10 97
+theorem upper10 : ∀ M, HasPartition 10 M → M ≤ 101
+theorem a10_exists : ∃ t, IsTerm 10 t ∧ 97 ≤ t ∧ t ≤ 101
 ```
 
 Everything is checked by Lean's kernel. There is no `sorry` and no `native_decide`, and `#print axioms`
@@ -159,7 +207,8 @@ for a(9); the statement about the achromatic number itself is not formalised.
 AI tools were used throughout: the search program, the Lean formalisation and the write-ups were produced
 with Claude (Anthropic), and an independent review of each result, including its own check of the partition,
 was done with OpenAI GPT-6.3 Astra. The reviews covered the mathematics and, for a(6), a(7) and a(8), the formal
-statements. They did not cover the Lean proof script, and for a(9) the reviewer did not see the Lean file at all.
+statements. They did not cover the Lean proof script. For a(9) the reviewer did not see the Lean file at all. For
+a(10) it saw the definitions and the statements of the two bounds, but not `a10_exists`, which was added on its advice.
 The Lean kernel check does not depend on either.
 
 ## Building
@@ -185,7 +234,10 @@ lake build           # checks the proof (about a minute) and prints the axioms
 - `a9/partition.txt`, `a9/verify.py`: the 64 sets for a(9) and a short independent check.
 - `a9/proof.md`: the proof of a(9) = 64 in mathematical form.
 - `a9/groupanneal.cpp`: the search program for a(9). The proof does not rely on it.
-- `lean/`: the formal proof of all four terms.
+- `a10/partition.txt`, `a10/verify.py`: the 97 sets for the lower bound on a(10) and a short independent check.
+- `a10/proof.md`: the proof of 97 <= a(10) <= 101 in mathematical form.
+- `a10/groupanneal10.cpp`: a search program that finds such partitions. The proof does not rely on it.
+- `lean/`: the formal proof of the four terms and of the range for a(10).
 
 ## Licence
 Apache License 2.0; see `LICENSE`.
