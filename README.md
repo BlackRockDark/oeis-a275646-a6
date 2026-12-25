@@ -90,7 +90,7 @@ themselves:
 8 136 145 235 246 1234567
 ```
 
-That makes 6*6 + 3*2 = 42 sets: 40 of 6 vertices and two of 8. `python3 a8/verify.py` checks all 861 pairs of
+That makes 6 x 6 + 3 x 2 = 42 sets: 40 of 6 vertices and two of 8. `python3 a8/verify.py` checks all 861 pairs of
 sets, and that `a8/partition.txt` is this partition.
 
 Why 43 is impossible: some set would have at most 5 vertices, so at most 40 neighbours, but it would have to
