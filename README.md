@@ -1,4 +1,4 @@
-# OEIS A275646: a(6) = 19 and a(7) = 29
+# OEIS A275646: a(6) = 19, a(7) = 29 and a(8) = 42
 
 Piyush Kumar, independent. December 2026.
 
@@ -7,7 +7,7 @@ A275646(n) is the largest M for which the 2^n vertices of the n-cube can be part
 sets such that the Hamming distance between any two of the sets (the least distance between their
 members) is exactly 1. This repository proves
 
-**a(6) = 19 and a(7) = 29.**
+**a(6) = 19, a(7) = 29 and a(8) = 42.**
 
 For a(6): the OEIS entry has given it as "either 18 or 19" since 2016. Both of those bounds are due to Robert
 Israel (OEIS, Aug 10 2016): a partition into 18 sets, and the upper bound 19. The upper bound is also a
@@ -16,7 +16,10 @@ case of Proposition 2 of A. Blokhuis, K. Metsch, G. E. Moorhouse, R. Ahlswede an
 17-19. The new part is a partition into 19 sets.
 
 For a(7): the upper bound 29 is the same Proposition 2 for n = 7. The new part is a partition into 29 sets.
-The OEIS entry gave no value or bounds for a(7) when this was written (December 25 2026).
+For a(8): the upper bound 42 is again Proposition 2, for n = 8. The new part is a partition into 42 sets.
+
+The OEIS entry gave no value or bounds for a(7) or a(8) when this was written (December 25 2026). To the best of
+our knowledge neither value has been reported before.
 
 ## a(6): the partition into 19 sets
 Number the vertices 0 to 63 by their binary value. Vertex v is in set number c(v), where c(0), ..., c(63) is
@@ -64,6 +67,41 @@ vertices to place (`a7/symanneal.cpp`).
 Again some sets contain adjacent vertices, so the pseudoachromatic number of the 7-cube is 29. The achromatic
 number is therefore at most 29; this partition does not show that it equals 29.
 
+## a(8): the partition into 42 sets
+Write the vertices of the 8-cube in the same way. Let g be the symmetry that rotates the first six coordinates
+(1 -> 2 -> ... -> 6 -> 1), keeps coordinate 7 and complements coordinate 8, so g takes 247 to 3578. The partition
+consists of the 6 images (under g applied 0 to 5 times) of each of these six sets:
+
+```
+3 57 125 578 123567 234678
+12 368 2357 12345 12578 14567
+4 357 12347 45678 123458 234567
+247 1256 1347 2356 23578 34568
+248 1348 2456 3458 12467 23567
+138 156 257 1345 3478 4567
+```
+
+and the 2 images (itself and its image under g) of each of these three sets, which g applied twice carries to
+themselves:
+
+```
+127 347 567 2468 13578 1234568
+7 16 23 45 124 256 346 24678
+8 136 145 235 246 1234567
+```
+
+That makes 6*6 + 3*2 = 42 sets: 40 of 6 vertices and two of 8. `python3 a8/verify.py` checks all 861 pairs of
+sets, and that `a8/partition.txt` is this partition.
+
+Why 43 is impossible: some set would have at most 5 vertices, so at most 40 neighbours, but it would have to
+touch 42 other sets. `a8/proof.md` has the full argument, with an edge for each pair up to the symmetry g.
+
+How it was found: by the method used for a(7), with the symmetry g above in place of the rotation
+(`a8/symanneal.cpp`).
+
+Six edges of the cube lie inside sets, so again this is the pseudoachromatic number: it is 42 for the 8-cube. The
+achromatic number is therefore at most 42; this partition does not show that it equals 42.
+
 ## Formal statement
 Both bounds are proved together, for each term, in Lean 4 with Mathlib (`lean/A275646.lean`):
 
@@ -81,6 +119,7 @@ def IsTerm (n M : ℕ) : Prop := IsGreatest {M | HasPartition n M} M
 
 theorem a6 : IsTerm 6 19
 theorem a7 : IsTerm 7 29
+theorem a8 : IsTerm 8 42
 ```
 
 Everything is checked by Lean's kernel. There is no `sorry` and no `native_decide`, and `#print axioms`
@@ -110,7 +149,10 @@ lake build           # checks the proof (about a minute) and prints the axioms
 - `a7/partition.txt`, `a7/verify.py`: the 29 sets for a(7) and a short independent check.
 - `a7/proof.md`: the proof of a(7) = 29 in mathematical form.
 - `a7/symanneal.cpp`: the program that found the 29 sets. The proof does not rely on it.
-- `lean/`: the formal proof of both terms.
+- `a8/partition.txt`, `a8/verify.py`: the 42 sets for a(8) and a short independent check.
+- `a8/proof.md`: the proof of a(8) = 42 in mathematical form.
+- `a8/symanneal.cpp`: the program that found the 42 sets. The proof does not rely on it.
+- `lean/`: the formal proof of all three terms.
 
 ## Licence
 Apache License 2.0; see `LICENSE`.
