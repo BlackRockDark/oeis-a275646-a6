@@ -11,7 +11,7 @@
    CONFIGS: lines "k e F1 ... Fk", each class as 32 hexadecimal digits. The configurations with number = PART mod NPARTS are searched; each
    finished one adds a line to DONEFILE and is skipped when the program is started again.
    Build: c++ -O3 -march=native -std=c++17 -o search2 search2.cpp     (needs AVX-512 with BW, VL, VPOPCNTDQ, and BMI2)
-   With -DCONTROL the neighbours of the 128 vertices are read from the file named by the environment variable GRAPH (see controls/). */
+   With -DCONTROL the neighbours of the 128 vertices are read from the file named by the environment variable GRAPH (see plant.py). */
 #include <bits/stdc++.h>
 #include <immintrin.h>
 using namespace std;typedef unsigned __int128 B;typedef unsigned long long u64;typedef vector<int> VI;

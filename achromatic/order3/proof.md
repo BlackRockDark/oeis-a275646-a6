@@ -4,7 +4,7 @@
 
 **Result (computer-assisted).** Suppose the 7-cube has a proper complete colouring with 29 colours. Then no symmetry of the 7-cube of order 3 carries the colouring to itself.
 
-**Idea.** A colouring with 29 colours is so tight that most colours are used on exactly 4 vertices, whose 28 neighbours lie one in each other class. If the colouring also has a symmetry of order 3, it is fixed by a small part of itself, and counting edges leaves few shapes for that part. A program then goes through all of them.
+**Idea.** A colouring with 29 colours is so tight that most colours are used on exactly 4 vertices, whose 28 neighbours lie one in each other class. If the colouring also has a symmetry of order 3, a small part of it determines the rest, and counting edges leaves few shapes for that part. A program then goes through all of them.
 
 ## 1. Setup
 
@@ -114,4 +114,4 @@ We found no earlier work on this question. The search on December 26 2026 covere
 
 ## 11. Running the programs
 
-`./run_all.sh controls` runs the ten controls, `./run_all.sh quick` runs two of the cases in full, and `./run_all.sh full` runs everything. They need a C++17 compiler, Python 3.8 or later and an x86-64 processor with AVX-512 (BW, VL and VPOPCNTDQ). `python3 counts.py` and `python3 order7.py` need only Python.
+`./run_all.sh controls` runs the ten controls, `./run_all.sh quick` runs two of the cases in full, and `./run_all.sh full` runs everything. They need a C++17 compiler, Python 3.8 or later and an x86-64 processor with AVX-512 (BW, VL and VPOPCNTDQ) and BMI2. `python3 counts.py` and `python3 order7.py` need only Python.
