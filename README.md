@@ -211,7 +211,8 @@ and two sets that g carries to themselves ({} is the vertex with no ones):
 ```
 
 **What is open:** whether the 7-cube has a proper colouring with 29 colours in which every two colours meet. We searched
-for one and found none, but the searches were not exhaustive, so this says nothing about whether one exists.
+for one and found none, but the searches were not exhaustive, so this says nothing about whether one exists. A
+partial result, for colourings with a symmetry of order 3, is at the end of this section.
 
 How they were found: for n = 7 and n = 8 by annealing with a group of symmetries, as for a(9), now also counting edges
 inside classes (`achromatic/properanneal.cpp`). For n = 6 annealing did not reach 19; a search built on the classes with
@@ -223,6 +224,16 @@ for n = 6 and n = 8 and the lower bound 28 for n = 7 have not been reported befo
 and 26 2026 of the web, arXiv (through alphaXiv), OpenAlex (including the papers it lists as citing Roichman's), GitHub,
 the OEIS entry A275646 and, by keyword, Hexagon. One gap remains: we could not use the OEIS search by keyword or by
 terms, so we do not know whether the OEIS already has a sequence for these numbers, which would start 1, 2, 2, 4, 8, 11.
+
+### A partial result for the 7-cube (computer search, not checked in Lean)
+This result is separate from the ones above: it rests on a computer search and hand arguments, and there is no Lean
+proof of it. It does not settle the 7-cube, whose achromatic number is still 28 or 29.
+
+If the 7-cube has a proper colouring with 29 colours in which every two colours meet, then no symmetry of the 7-cube of
+order 3 carries that colouring to itself. The search went through about 62 million cases, all of them finished, and
+found no colouring. `achromatic/order3/proof.md` has the argument, the results, the checks of the programs and what they
+do not cover, and `achromatic/order3/run_all.sh` repeats the search. We found no earlier work on this question on
+December 26 2026, with the same gap as above: we could not use the OEIS search by keyword or by terms.
 
 ## Formal statement
 For a(6) to a(9), both bounds are proved together, for each term, in Lean 4 with Mathlib (`lean/A275646.lean`). For
@@ -285,6 +296,10 @@ statements. They did not cover the Lean proof script. For a(9) the reviewer did 
 a(10) it saw the definitions and the statements of the two bounds, but not `a10_exists`, which was added on its advice.
 For the achromatic numbers it reviewed the proof and the Lean definitions and theorem statements. The Lean kernel check does not depend on either.
 
+The partial result for the 7-cube in `achromatic/order3` was also produced with Claude and reviewed with GPT-6.3 Astra.
+The review found one of the hand arguments and two slips in the programs; both slips were corrected and the search was
+run again in full. No Lean check stands behind that result.
+
 ## Building
 Requires the toolchain in `lean/lean-toolchain` (Lean 4.38.0-rc2) and Mathlib as pinned in
 `lean/lake-manifest.json`.
@@ -315,6 +330,10 @@ lake build           # checks both files (a minute or two) and prints the axioms
   and 42 colours and a short independent check of all three.
 - `achromatic/proof.md`: the proof for the achromatic numbers in mathematical form.
 - `achromatic/properanneal.cpp`, `achromatic/tight6.cpp`: the search programs. The proof does not rely on them.
+- `achromatic/order3/proof.md`: the partial result for the 7-cube with 29 colours (computer search, not checked in Lean).
+- `achromatic/order3/gen2.cpp`, `gen5.cpp`, `search2.cpp`, `search5.cpp`, `run_all.sh`: the programs of that search.
+- `achromatic/order3/plant.py`, `counts.py`, `order7.py`: its controls, the counts used in the argument, and a small
+  separate search for symmetries of order 7.
 - `lean/A275646.lean`: the formal proof of the four terms and of the range for a(10).
 - `lean/Achromatic.lean`: the formal proof for the achromatic numbers.
 
