@@ -1,4 +1,4 @@
-# OEIS A275646: a(6) = 19, a(7) = 29, a(8) = 42, a(9) = 64, and bounds for a(10)
+# OEIS A275646: a(6) = 19, a(7) = 29, a(8) = 42, a(9) = 64, bounds for a(10), and achromatic numbers of small cubes
 
 Piyush Kumar, independent. December 2026.
 
@@ -12,6 +12,10 @@ members) is exactly 1. This repository proves
 For the next term it proves only a range, and the exact value is open:
 
 **97 <= a(10) <= 101.**
+
+It also treats the achromatic number of the n-cube, where the sets must in addition contain no two adjacent vertices.
+That number is **19 for n = 6, 42 for n = 8 and 64 for n = 9**. For n = 7 it is **28 or 29**, and which of the two is open.
+See the section on proper colourings below.
 
 For a(6): the OEIS entry has given it as "either 18 or 19" since 2016. Both of those bounds are due to Robert
 Israel (OEIS, Aug 10 2016): a partition into 18 sets, and the upper bound 19. The upper bound is also a
@@ -44,7 +48,8 @@ Why 20 is impossible: some set would have at most 3 vertices, so at most 18 neig
 to touch 19 other sets. `proof.md` has the full argument.
 
 Some of the sets contain adjacent vertices. So in graph terms this is the pseudoachromatic number of the
-6-cube; it does not settle the achromatic number, which asks for a proper colouring.
+6-cube. The achromatic number asks for a proper colouring, which this partition is not; another partition, in
+`achromatic/`, shows that it is 19 too.
 
 ## a(7): the partition into 29 sets
 Write a vertex of the 7-cube as the list of coordinates where it has a 1, so 245 has ones in coordinates 2, 4
@@ -74,7 +79,7 @@ partitions that the rotation of the 7 coordinates carries to themselves, which l
 vertices to place (`a7/symanneal.cpp`).
 
 Again some sets contain adjacent vertices, so the pseudoachromatic number of the 7-cube is 29. The achromatic
-number is therefore at most 29; this partition does not show that it equals 29.
+number is therefore at most 29; this partition does not show that it equals 29, and that is open (see `achromatic/`).
 
 ## a(8): the partition into 42 sets
 Write the vertices of the 8-cube in the same way. Let g be the symmetry that rotates the first six coordinates
@@ -109,7 +114,8 @@ How it was found: by the method used for a(7), with the symmetry g above in plac
 (`a8/symanneal.cpp`).
 
 Six edges of the cube lie inside sets, so again this is the pseudoachromatic number: it is 42 for the 8-cube. The
-achromatic number is therefore at most 42; this partition does not show that it equals 42.
+achromatic number is therefore at most 42; this partition does not show that it equals 42, but another one, in
+`achromatic/`, does.
 
 ## a(9): the partition into 64 sets
 Write the vertices of the 9-cube in the same way. Take two symmetries of the cube:
@@ -172,6 +178,52 @@ a(9), now with sets that the group permutes in several orbits (`a10/groupanneal1
 64 edges of the cube lie inside sets, so this is not a proper colouring. The range is one for the pseudoachromatic
 number of the 10-cube. The achromatic number is at most 101 too, but this partition gives no lower bound for it.
 
+## Proper colourings: the achromatic number of the n-cube
+The achromatic number of a graph is the largest number of colours in a proper colouring (adjacent vertices get different
+colours) in which every two colours meet on some edge. For the n-cube it is at most a(n), because the colour classes form
+a partition of the kind counted by a(n). This repository proves:
+
+| n | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| achromatic number | 1 | 2 | 2 | 4 | 8 | 11 | **19** | **28 or 29** | **42** | 64 |
+| a(n) | 1 | 2 | 3 | 4 | 8 | 11 | 19 | 29 | 42 | 64 |
+
+The upper bounds 19, 29 and 42 are the counting bounds above. The new part is a proper colouring with 19 colours for
+n = 6, one with 28 colours for n = 7 and one with 42 colours for n = 8. `python3 achromatic/verify.py` checks all three,
+and `achromatic/proof.md` lists the colour classes and has the full argument.
+
+For n = 8 the colouring is short enough to write here. Let g rotate the first five coordinates (1 -> 2 -> ... -> 5 -> 1),
+then complement coordinates 1 to 5, and exchange coordinates 7 and 8, so g takes 1 to 1345. The classes are the 10
+images, under g applied 0 to 9 times, of each of the four sets
+
+```
+1 12567 38 2578 123678 245678
+12 1456 47 1368 12468 123578
+13 237 148 123468 3478 1678
+16 2456 128 1348 23468 568
+```
+
+and two sets that g carries to themselves ({} is the vertex with no ones):
+
+```
+{} 12345 67 1234567 68 1234568 78 1234578
+6 123456 7 123457 8 123458 678 12345678
+```
+
+**What is open:** whether the 7-cube has a proper colouring with 29 colours in which every two colours meet. We searched
+for one and found none, but the searches were not exhaustive, so this says nothing about whether one exists.
+
+How they were found: for n = 7 and n = 8 by annealing with a group of symmetries, as for a(9), now also counting edges
+inside classes (`achromatic/properanneal.cpp`). For n = 6 annealing did not reach 19; a search built on the classes with
+exactly 3 vertices did (`achromatic/tight6.cpp`).
+
+Earlier work: Y. Roichman, *On the achromatic number of hypercubes*, Journal of Combinatorial Theory, Series B 79 (2000),
+177-182, finds the order of growth for large n and gives no values for small n. To the best of our knowledge the values
+for n = 6 and n = 8 and the lower bound 28 for n = 7 have not been reported before. That rests on a search on December 25
+and 26 2026 of the web, arXiv (through alphaXiv), OpenAlex (including the papers it lists as citing Roichman's), GitHub,
+the OEIS entry A275646 and, by keyword, Hexagon. One gap remains: we could not use the OEIS search by keyword or by
+terms, so we do not know whether the OEIS already has a sequence for these numbers, which would start 1, 2, 2, 4, 8, 11.
+
 ## Formal statement
 For a(6) to a(9), both bounds are proved together, for each term, in Lean 4 with Mathlib (`lean/A275646.lean`). For
 a(10) the file proves the range:
@@ -201,7 +253,29 @@ theorem a10_exists : ∃ t, IsTerm 10 t ∧ 97 ≤ t ∧ t ≤ 101
 Everything is checked by Lean's kernel. There is no `sorry` and no `native_decide`, and `#print axioms`
 lists only Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`. The file also proves the
 known terms a(0) to a(5) = 1, 2, 3, 4, 8, 11. Theorem `proper9` checks that no edge lies inside one of the 64 sets
-for a(9); the statement about the achromatic number itself is not formalised.
+for a(9).
+
+The achromatic numbers are proved in a second file, `lean/Achromatic.lean`, under the same conditions and with the same
+three axioms. It uses Mathlib's `SimpleGraph.Coloring`:
+
+```lean
+def cube (n : ℕ) : SimpleGraph (Fin n → Bool) where
+  Adj x y := hammingDist x y = 1
+  -- proofs that this is symmetric and has no loops
+
+def HasColouring (n M : ℕ) : Prop :=
+  ∃ C : (cube n).Coloring (Fin M), Function.Surjective C ∧
+    ∀ i j : Fin M, i ≠ j → ∃ x y, (cube n).Adj x y ∧ C x = i ∧ C y = j
+
+def IsAchromatic (n M : ℕ) : Prop := IsGreatest {M | HasColouring n M} M
+
+theorem achromatic6 : IsAchromatic 6 19
+theorem bounds7 : ∃ t, IsAchromatic 7 t ∧ 28 ≤ t ∧ t ≤ 29
+theorem achromatic8 : IsAchromatic 8 42
+theorem achromatic9 : IsAchromatic 9 64
+```
+
+Theorems `achromatic0` to `achromatic5` give the smaller values 1, 2, 2, 4, 8, 11.
 
 ## Use of AI tools
 AI tools were used throughout: the search program, the Lean formalisation and the write-ups were produced
@@ -209,7 +283,7 @@ with Claude (Anthropic), and an independent review of each result, including its
 was done with OpenAI GPT-6.3 Astra. The reviews covered the mathematics and, for a(6), a(7) and a(8), the formal
 statements. They did not cover the Lean proof script. For a(9) the reviewer did not see the Lean file at all. For
 a(10) it saw the definitions and the statements of the two bounds, but not `a10_exists`, which was added on its advice.
-The Lean kernel check does not depend on either.
+For the achromatic numbers it reviewed the proof and the Lean definitions and theorem statements. The Lean kernel check does not depend on either.
 
 ## Building
 Requires the toolchain in `lean/lean-toolchain` (Lean 4.38.0-rc2) and Mathlib as pinned in
@@ -218,7 +292,7 @@ Requires the toolchain in `lean/lean-toolchain` (Lean 4.38.0-rc2) and Mathlib as
 ```
 cd lean
 lake exe cache get   # download Mathlib's build cache
-lake build           # checks the proof (about a minute) and prints the axioms
+lake build           # checks both files (a minute or two) and prints the axioms
 ```
 
 ## Files
@@ -237,7 +311,12 @@ lake build           # checks the proof (about a minute) and prints the axioms
 - `a10/partition.txt`, `a10/verify.py`: the 97 sets for the lower bound on a(10) and a short independent check.
 - `a10/proof.md`: the proof of 97 <= a(10) <= 101 in mathematical form.
 - `a10/groupanneal10.cpp`: a search program that finds such partitions. The proof does not rely on it.
-- `lean/`: the formal proof of the four terms and of the range for a(10).
+- `achromatic/partition6.txt`, `partition7.txt`, `partition8.txt`, `achromatic/verify.py`: the proper colourings with 19, 28
+  and 42 colours and a short independent check of all three.
+- `achromatic/proof.md`: the proof for the achromatic numbers in mathematical form.
+- `achromatic/properanneal.cpp`, `achromatic/tight6.cpp`: the search programs. The proof does not rely on them.
+- `lean/A275646.lean`: the formal proof of the four terms and of the range for a(10).
+- `lean/Achromatic.lean`: the formal proof for the achromatic numbers.
 
 ## Licence
 Apache License 2.0; see `LICENSE`.
